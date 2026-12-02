@@ -8,6 +8,8 @@ use App\Http\Controllers\VendorServiceController;
 use App\Http\Controllers\VendorPackageController;
 use App\Http\Controllers\VendorBookingController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\AdminVendorController;
 
 // Homepage
 Route::get('/', function () {
@@ -29,6 +31,10 @@ Route::get('/dashboard', function () {
 // Admin Dashboard
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.updateRole');
+    Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+    Route::get('/vendors', [AdminVendorController::class, 'index'])->name('vendors.index');
 });
 
 // Vendor Dashboard

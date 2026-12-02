@@ -96,45 +96,87 @@
             border-radius: 7px;
             font-size: 15px;
         }
-
-        @media(max-width: 768px) {
-            .sidebar {
-                width: 200px;
-            }
-
-            .main-content {
-                margin-left: 200px;
-                padding: 15px;
-            }
+        .menu-btn {
+        display: none;
+        background: #7655d9;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 7px;
+        font-size: 18px;
+        cursor: pointer;
+          }
+        .close-btn {
+        display: none;
+        background: none;
+        border: none;
+        color: white;
+        font-size: 22px;
+        cursor: pointer;
+        float: right;
         }
+
+       @media(max-width: 992px) {
+       .close-btn {
+    display: block;
+}
+    .sidebar {
+        position: fixed;
+        left: -260px;
+        top: 0;
+        width: 250px;
+        height: 100vh;
+        z-index: 1000;
+        transition: left 0.3s ease;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+
+    .menu-btn {
+        display: block;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+
+    .topbar h3 {
+        font-size: 18px;
+    }
+
+    .content-area {
+        padding: 15px;
+    }
+}
     </style>
 </head>
 
 <body>
 
     <div class="sidebar">
-
+        <button type="button" class="close-btn" onclick="document.querySelector('.sidebar').classList.remove('open')">✕</button>
         <div class="logo">EventEase Admin</div>
-
         <p class="menu-heading">Main Menu</p>
-
         <a href="{{ route('admin.dashboard') }}" class="active">
             Dashboard
         </a>
-
         <p class="menu-heading">Management</p>
-
-        <a href="#">Manage Users</a>
-        <a href="#">Manage Vendors</a>
+        <a href="{{ route('admin.users.index') }}">Manage Users</a>
+        <a href="{{ route('admin.vendors.index') }}">Manage Vendors</a>
         <a href="#">Categories</a>
         <a href="#">Services</a>
         <a href="#">Bookings</a>
         <a href="#">Reviews</a>
-
         <p class="menu-heading">Other</p>
-
         <a href="#">Reports</a>
-
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="logout-btn">
@@ -145,15 +187,13 @@
     </div>
 
     <div class="main-content">
-
         <div class="topbar">
+        <button type="button" class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
             <h3>Admin Dashboard</h3>
-
             <span>
                 Welcome, {{ Auth::user()->name }}
             </span>
         </div>
-
         <div class="content-area">
             @yield('content')
         </div>
