@@ -11,6 +11,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminVendorController;
 use App\Http\Controllers\AdminCategoryController;
+use App\Http\Controllers\AdminServiceController;
 
 // Homepage
 Route::get('/', function () {
@@ -42,6 +43,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/categories/{category}/edit', [AdminCategoryController::class, 'edit'])->name('categories.edit');  
     Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
     Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+    Route::get('/services', [AdminServiceController::class, 'index'])->name('services.index');
+    Route::patch('/services/{service}/status', [AdminServiceController::class, 'updateStatus'])->name('services.updateStatus');
+Route::delete('/services/{service}', [AdminServiceController::class, 'destroy'])->name('services.destroy');
 });
 
 // Vendor Dashboard
