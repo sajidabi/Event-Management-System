@@ -171,7 +171,7 @@
         <p class="menu-heading">Management</p>
         <a href="{{ route('admin.users.index') }}">Manage Users</a>
         <a href="{{ route('admin.vendors.index') }}">Manage Vendors</a>
-        <a href="#">Categories</a>
+        <a href="{{ route('admin.categories.index') }}">Categories</a>
         <a href="#">Services</a>
         <a href="#">Bookings</a>
         <a href="#">Reviews</a>
