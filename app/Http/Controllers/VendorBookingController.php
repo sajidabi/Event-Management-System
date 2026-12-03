@@ -51,4 +51,20 @@ class VendorBookingController extends Controller
             ->route('vendor.bookings.index')
             ->with('success', 'Booking rejected successfully!');
     }
+    // Mark booking as completed
+public function complete($id)
+{
+    $booking = Auth::user()
+        ->vendorBookings()
+        ->where('status', 'accepted')
+        ->findOrFail($id);
+
+    $booking->update([
+        'status' => 'completed',
+    ]);
+
+    return redirect()
+        ->route('vendor.bookings.index')
+        ->with('success', 'Booking marked as completed successfully!');
+}
 }

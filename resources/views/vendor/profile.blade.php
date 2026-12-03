@@ -168,4 +168,99 @@
 
 </div>
 
+<!-- Change Password Section -->
+
+<div style="background:white; padding:25px; border-radius:12px;
+            box-shadow:0 3px 15px rgba(0,0,0,0.06); margin-top:25px;">
+
+    <h3 style="color:#17233d; margin-top:0;">Change Password</h3>
+
+    <p style="color:#777;">
+        Update your account password securely.
+    </p>
+
+    @if(session('password_success'))
+        <div style="background:#d4edda; color:#155724;
+                    padding:12px; border-radius:8px; margin-bottom:18px;">
+            {{ session('password_success') }}
+        </div>
+    @endif
+
+    <form action="{{ route('vendor.profile.password') }}" method="POST">
+
+        @csrf
+        @method('PUT')
+
+        <div style="margin-bottom:18px;">
+
+            <label for="current_password"
+                   style="display:block; font-weight:600; margin-bottom:8px;">
+                Current Password *
+            </label>
+
+            <input type="password"
+                   name="current_password"
+                   id="current_password"
+                   required
+                   style="width:100%; padding:12px; border:1px solid #ddd;
+                          border-radius:8px; box-sizing:border-box;">
+
+            @error('current_password')
+                <div style="color:#dc3545; font-size:13px; margin-top:5px;">
+                    {{ $message }}
+                </div>
+            @enderror
+
+        </div>
+
+        <div style="margin-bottom:18px;">
+
+            <label for="new_password"
+                   style="display:block; font-weight:600; margin-bottom:8px;">
+                New Password *
+            </label>
+
+            <input type="password"
+                   name="new_password"
+                   id="new_password"
+                   required
+                   style="width:100%; padding:12px; border:1px solid #ddd;
+                          border-radius:8px; box-sizing:border-box;">
+
+            @error('new_password')
+                <div style="color:#dc3545; font-size:13px; margin-top:5px;">
+                    {{ $message }}
+                </div>
+            @enderror
+
+        </div>
+
+        <div style="margin-bottom:18px;">
+
+            <label for="new_password_confirmation"
+                   style="display:block; font-weight:600; margin-bottom:8px;">
+                Confirm New Password *
+            </label>
+
+            <input type="password"
+                   name="new_password_confirmation"
+                   id="new_password_confirmation"
+                   required
+                   style="width:100%; padding:12px; border:1px solid #ddd;
+                          border-radius:8px; box-sizing:border-box;">
+
+        </div>
+
+        <button type="submit"
+                style="background:#7655d9; color:white; padding:12px 25px;
+                       border:none; border-radius:8px; font-weight:600;
+                       cursor:pointer;">
+            Change Password
+        </button>
+
+    </form>
+
+</div>
+
+
 @endsection
