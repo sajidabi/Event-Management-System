@@ -105,16 +105,108 @@
             font-size: 15px;
         }
 
-        @media(max-width: 768px) {
-            .sidebar {
-                width: 200px;
-            }
+        
+/* Tablet Responsive */
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 220px;
+    }
 
-            .main-content {
-                margin-left: 200px;
-                padding: 15px;
-            }
-        }
+    .main-content {
+        margin-left: 220px;
+        padding: 20px;
+    }
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 20px 15px;
+    }
+
+    .logo {
+        margin-bottom: 18px;
+        font-size: 23px;
+    }
+
+    .sidebar a {
+        padding: 11px 12px;
+        margin-bottom: 6px;
+    }
+
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+        padding: 15px;
+    }
+
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .welcome {
+        padding: 25px 20px;
+    }
+
+    .content-area {
+        padding: 18px;
+    }
+}
+
+/* Small Mobile Screens */
+@media (max-width: 480px) {
+    .sidebar {
+        padding: 16px 12px;
+    }
+
+    .logo {
+        font-size: 21px;
+    }
+
+    .sidebar a {
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    .logout-btn {
+        font-size: 14px;
+    }
+
+    .main-content {
+        padding: 12px;
+    }
+
+    .topbar h3 {
+        font-size: 18px;
+    }
+
+    .topbar span {
+        font-size: 13px;
+    }
+
+    .welcome {
+        padding: 22px 16px;
+    }
+
+    .welcome h2 {
+        font-size: 21px;
+    }
+
+    .welcome p {
+        font-size: 14px;
+    }
+
+    .content-area {
+        padding: 14px;
+    }
+}
+
     </style>
 </head>
 
@@ -128,21 +220,20 @@
             Dashboard
         </a>
 
-        <a href="#">
-            Browse Services
-        </a>
+        <a href="{{ route('customer.services.index') }}">
+    Browse Services
+</a>
 
-        <a href="#">
-            My Bookings
-        </a>
+<a href="{{ route('customer.packages.index') }}">
+    View Packages
+</a>
+        <a href="{{ route('customer.bookings.index') }}">
+    My Bookings
+</a>
 
-        <a href="#">
-            My Reviews
-        </a>
+        <a href="{{ route('customer.reviews.index') }}">Reviews</a>
 
-        <a href="#">
-            My Profile
-        </a>
+        <a href="{{ route('customer.profile.edit') }}">My Profile</a>
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf

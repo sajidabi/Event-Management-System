@@ -20,11 +20,14 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
-        'email',
-        'role',
-        'password',
-    ];
+    'name',
+    'email',
+    'role',
+    'password',
+    'phone',
+    'address',
+    'profile_image',
+];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -76,4 +79,25 @@ public function vendorBookings(): HasMany
     return $this->hasMany(Booking::class, 'vendor_id');
 }
 
+// Vendor Gallery Images
+public function vendorGalleries()
+{
+    return $this->hasMany(VendorGallery::class, 'vendor_id');
+}
+// Customer ke diye hue reviews
+public function customerReviews()
+{
+    return $this->hasMany(VendorReview::class, 'customer_id');
+}
+
+// Vendor ko milne wale reviews
+public function vendorReviews()
+{
+    return $this->hasMany(VendorReview::class, 'vendor_id');
+}
+// Vendor availability relationship
+public function vendorAvailabilities()
+{
+    return $this->hasMany(VendorAvailability::class, 'vendor_id');
+}
 }

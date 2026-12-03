@@ -7,6 +7,14 @@ use App\Http\Controllers\VendorProfileController;
 use App\Http\Controllers\VendorServiceController;
 use App\Http\Controllers\VendorPackageController;
 use App\Http\Controllers\VendorBookingController;
+use App\Http\Controllers\VendorGalleryController;
+use App\Http\Controllers\VendorReviewController;
+use App\Http\Controllers\VendorAvailabilityController;
+use App\Http\Controllers\CustomerServiceController;
+use App\Http\Controllers\CustomerPackageController;
+use App\Http\Controllers\CustomerBookingController;
+use App\Http\Controllers\CustomerReviewController;
+use App\Http\Controllers\CustomerProfileController;
 
 // Homepage
 Route::get('/', function () {
@@ -36,11 +44,62 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function () {
     Route::get('/dashboard', function () {
 
-    $profile = auth()->user()->vendorProfile;
+    $user = auth()->user();
 
-    return view('vendor.dashboard', compact('profile'));
+    // Vendor Profile
+    $profile = $user->vendorProfile;
 
-    })->name('dashboard');
+    // Total Services
+    $totalServices = \App\Models\VendorService::where(
+        'vendor_id', $user->id
+    )->count();
+
+    // Total Bookings
+    $totalBookings = \App\Models\Booking::where(
+        'vendor_id', $user->id
+    )->count();
+
+    // Pending Bookings
+    $pendingBookings = \App\Models\Booking::where('vendor_id', $user->id)
+        ->where('status', 'pending')
+        ->count();
+
+    // Completed Bookings
+    $completedBookings = \App\Models\Booking::where('vendor_id', $user->id)
+        ->where('status', 'completed')
+        ->count();
+          // Recent 5 Booking Requests
+    $recentBookings = \App\Models\Booking::with('customer')
+        ->where('vendor_id', $user->id)
+        ->latest()
+        ->take(5)
+        ->get();
+        // Recent Activities
+$recentActivities = \App\Models\Booking::with(['customer', 'service'])
+    ->where('vendor_id', $user->id)
+    ->latest('updated_at')
+    ->take(5)
+    ->get();
+    // Vendor Recent Services
+$vendorServices = \App\Models\VendorService::where(
+    'vendor_id', $user->id
+)
+    ->latest()
+    ->take(5)
+    ->get();
+
+    return view('vendor.dashboard', compact(
+    'profile',
+    'totalServices',
+    'totalBookings',
+    'pendingBookings',
+    'completedBookings',
+    'recentBookings',
+    'recentActivities',
+    'vendorServices'
+));
+
+})->name('dashboard');
     Route::get('/profile', [VendorProfileController::class, 'edit'])
     ->name('profile.edit');
 
@@ -80,6 +139,9 @@ Route::get('/packages/{id}/edit', [VendorPackageController::class, 'edit'])
 
 Route::put('/packages/{id}', [VendorPackageController::class, 'update'])
     ->name('packages.update');
+    // Change Vendor Password
+Route::put('/profile/password', [VendorProfileController::class, 'updatePassword'])
+    ->name('profile.password');
 
 Route::delete('/packages/{id}', [VendorPackageController::class, 'destroy'])
     ->name('packages.destroy');
@@ -92,14 +154,115 @@ Route::post('/bookings/{id}/accept', [VendorBookingController::class, 'accept'])
 
 Route::post('/bookings/{id}/reject', [VendorBookingController::class, 'reject'])
     ->name('bookings.reject');
+    Route::post('/bookings/{id}/complete', [VendorBookingController::class, 'complete'])
+    ->name('bookings.complete');
+    // Vendor Gallery Routes
+Route::get('/gallery', [VendorGalleryController::class, 'index'])
+    ->name('gallery.index');
+
+Route::post('/gallery', [VendorGalleryController::class, 'store'])
+    ->name('gallery.store');
+
+Route::delete('/gallery/{id}', [VendorGalleryController::class, 'destroy'])
+    ->name('gallery.destroy');
+    // Vendor Reviews
+Route::get('/reviews', [VendorReviewController::class, 'index'])
+    ->name('reviews.index');
+    // Vendor Availability
+Route::get('/availability', [VendorAvailabilityController::class, 'index'])
+    ->name('availability.index');
+
+Route::post('/availability', [VendorAvailabilityController::class, 'store'])
+    ->name('availability.store');
 
 });
 
 // Customer Dashboard
 Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer.')->group(function () {
     Route::get('/dashboard', function () {
-        return view('customer.dashboard');
-    })->name('dashboard');
+
+    $user = auth()->user();
+
+    // Total Bookings
+    $totalBookings = \App\Models\Booking::where(
+        'customer_id', $user->id
+    )->count();
+
+    // Pending Bookings
+    $pendingBookings = \App\Models\Booking::where('customer_id', $user->id)
+        ->where('status', 'pending')
+        ->count();
+
+    // Accepted Bookings
+    $acceptedBookings = \App\Models\Booking::where('customer_id', $user->id)
+        ->where('status', 'accepted')
+        ->count();
+
+    // Completed Bookings
+    $completedBookings = \App\Models\Booking::where('customer_id', $user->id)
+        ->where('status', 'completed')
+        ->count();
+        // Recent 5 Customer Bookings
+$recentBookings = \App\Models\Booking::with([
+    'vendor.vendorProfile',
+    'service'
+])
+    ->where('customer_id', $user->id)
+    ->latest()
+    ->take(5)
+    ->get();
+    // Customer Recent Activities
+$recentActivities = \App\Models\Booking::with([
+    'vendor.vendorProfile',
+    'service'
+])
+    ->where('customer_id', $user->id)
+    ->latest('updated_at')
+    ->take(5)
+    ->get();
+
+    return view('customer.dashboard', compact(
+        'totalBookings',
+        'pendingBookings',
+        'acceptedBookings',
+        'completedBookings',
+        'recentBookings',
+        'recentActivities'
+    ));
+
+})->name('dashboard');
+    // Browse Services
+Route::get('/services', [CustomerServiceController::class, 'index'])
+    ->name('services.index');
+    // View Packages
+Route::get('/packages', [CustomerPackageController::class, 'index'])
+    ->name('packages.index');
+    // Customer Booking Routes
+Route::get('/bookings/create/{service_id}', [CustomerBookingController::class, 'create'])
+    ->name('bookings.create');
+
+Route::post('/bookings', [CustomerBookingController::class, 'store'])
+    ->name('bookings.store');
+    Route::get('/my-bookings', [CustomerBookingController::class, 'index'])
+    ->name('bookings.index');
+    // Customer Reviews
+Route::get('/reviews', [CustomerReviewController::class, 'index'])
+    ->name('reviews.index');
+
+Route::get('/reviews/create/{booking_id}', [CustomerReviewController::class, 'create'])
+    ->name('reviews.create');
+
+Route::post('/reviews', [CustomerReviewController::class, 'store'])
+    ->name('reviews.store');
+    // Customer Profile
+Route::get('/profile', [CustomerProfileController::class, 'edit'])
+    ->name('profile.edit');
+
+Route::put('/profile', [CustomerProfileController::class, 'update'])
+    ->name('profile.update');
+    // Change Customer Password
+Route::put('/profile/password', [CustomerProfileController::class, 'updatePassword'])
+    ->name('profile.password');
 });
 
 // Profile routes

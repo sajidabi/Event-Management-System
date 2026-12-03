@@ -58,14 +58,27 @@
         }
 
         .topbar {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-        }
+    background: linear-gradient(135deg, #7655d9, #9b79ed);
+    padding: 25px 30px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    color: white;
+}
+
+.topbar h2 {
+    color: white;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.topbar span {
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+}
 
         .content {
             padding: 5px;
@@ -107,9 +120,9 @@
         <a href="{{ route('vendor.services.index') }}">My Services</a>
         <a href="{{ route('vendor.packages.index') }}">Packages</a>
         <a href="{{ route('vendor.bookings.index') }}">Booking Requests</a>
-        <a href="#">My Gallery</a>
-        <a href="#">Reviews</a>
-        <a href="#">Availability</a>
+        <a href="{{ route('vendor.gallery.index') }}">My Gallery</a>
+        <a href="{{ route('vendor.reviews.index') }}">Reviews</a>
+        <a href="{{ route('vendor.availability.index') }}">Availability</a>
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf
