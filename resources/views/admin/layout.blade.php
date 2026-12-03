@@ -173,10 +173,10 @@
         <a href="{{ route('admin.vendors.index') }}">Manage Vendors</a>
         <a href="{{ route('admin.categories.index') }}">Categories</a>
         <a href="{{ route('admin.services.index') }}">Services</a>
-        <a href="#">Bookings</a>
-        <a href="#">Reviews</a>
+        <a href="{{ route('admin.bookings.index') }}">Bookings</a>
+        <a href="{{ route('admin.reviews.index') }}">Reviews</a>
         <p class="menu-heading">Other</p>
-        <a href="#">Reports</a>
+        <a href="{{ route('admin.reports.index') }}" >Reports</a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="logout-btn">

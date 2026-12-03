@@ -12,6 +12,9 @@ use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminVendorController;
 use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AdminServiceController;
+use App\Http\Controllers\AdminBookingController;
+use App\Http\Controllers\AdminReviewController;
+use App\Http\Controllers\AdminReportController;
 
 // Homepage
 Route::get('/', function () {
@@ -45,7 +48,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
     Route::get('/services', [AdminServiceController::class, 'index'])->name('services.index');
     Route::patch('/services/{service}/status', [AdminServiceController::class, 'updateStatus'])->name('services.updateStatus');
-Route::delete('/services/{service}', [AdminServiceController::class, 'destroy'])->name('services.destroy');
+    Route::delete('/services/{service}', [AdminServiceController::class, 'destroy'])->name('services.destroy');
+    Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
+    Route::delete('/bookings/{booking}', [AdminBookingController::class, 'destroy'])->name('bookings.destroy');
+    Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
 });
 
 // Vendor Dashboard
