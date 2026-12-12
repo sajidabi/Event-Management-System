@@ -1,3 +1,4 @@
+
 @extends('admin.layout')
 
 @section('content')
@@ -32,6 +33,12 @@
 
 <h2 style="color:#17233d; margin-bottom:10px;">Manage Vendors</h2>
 
+@if(session('success'))
+    <div style="background:#d4edda; color:#155724; padding:10px; border-radius:7px; margin-bottom:15px;">
+        {{ session('success') }}
+    </div>
+@endif
+
 <form method="GET" action="{{ route('admin.vendors.index') }}" style="margin-bottom:20px;">
     <input type="text" name="search" value="{{ request('search') }}"
            placeholder="Search by name, email or business..."
@@ -50,7 +57,9 @@
         <th style="padding:10px;">Phone</th>
         <th style="padding:10px;">Address</th>
         <th style="padding:10px;">Services</th>
+        <th style="padding:10px;">Status</th>
     </tr>
+
     @forelse($vendors as $vendor)
         <tr style="border-top:1px solid #eee;">
             <td data-label="Name" style="padding:10px;">{{ $vendor->name }}</td>
@@ -59,9 +68,28 @@
             <td data-label="Phone" style="padding:10px;">{{ $vendor->vendorProfile->phone ?? '—' }}</td>
             <td data-label="Address" style="padding:10px;">{{ $vendor->vendorProfile->address ?? '—' }}</td>
             <td data-label="Services" style="padding:10px;">{{ $serviceCounts[$vendor->id] ?? 0 }}</td>
+
+            <td data-label="Status" style="padding:10px;">
+                <form method="POST" action="{{ route('admin.vendors.updateStatus', $vendor) }}">
+                    @csrf
+                    @method('PATCH')
+
+                    <select name="status" onchange="this.form.submit()"
+                            style="padding:7px; border:1px solid #ccc; border-radius:6px;">
+                        <option value="active" {{ $vendor->status === 'active' ? 'selected' : '' }}>
+                            Active
+                        </option>
+                        <option value="inactive" {{ $vendor->status === 'inactive' ? 'selected' : '' }}>
+                            Inactive
+                        </option>
+                    </select>
+                </form>
+            </td>
         </tr>
     @empty
-        <tr><td colspan="6" style="padding:10px; color:#777;">No vendors found.</td></tr>
+        <tr>
+            <td colspan="7" style="padding:10px; color:#777;">No vendors found.</td>
+        </tr>
     @endforelse
 </table>
 

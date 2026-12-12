@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+
 use App\Models\User;
 use App\Models\VendorService;
 use Illuminate\Http\Request;
@@ -25,11 +26,31 @@ class AdminVendorController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $serviceCounts = VendorService::whereIn('vendor_id', $vendors->getCollection()->pluck('id'))
+        $serviceCounts = VendorService::whereIn(
+            'vendor_id',
+            $vendors->getCollection()->pluck('id')
+        )
             ->selectRaw('vendor_id, COUNT(*) as total')
             ->groupBy('vendor_id')
             ->pluck('total', 'vendor_id');
 
         return view('admin.vendors.index', compact('vendors', 'serviceCounts'));
+    }
+
+    public function updateStatus(Request $request, User $vendor)
+    {
+        if ($vendor->role !== 'vendor') {
+            abort(404);
+        }
+
+        $request->validate([
+            'status' => 'required|in:active,inactive'
+        ]);
+
+        $vendor->update([
+            'status' => $request->status
+        ]);
+
+        return back()->with('success', 'Vendor status updated successfully.');
     }
 }

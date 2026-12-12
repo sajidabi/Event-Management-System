@@ -1,3 +1,4 @@
+
 @extends('admin.layout')
 
 @section('content')
@@ -17,6 +18,7 @@
 @if(session('success'))
     <p style="color:green;">{{ session('success') }}</p>
 @endif
+
 @if(session('error'))
     <p style="color:red;">{{ session('error') }}</p>
 @endif
@@ -29,35 +31,52 @@
         <th style="padding:10px;">Joined</th>
         <th style="padding:10px;">Actions</th>
     </tr>
+
     @forelse($users as $user)
         <tr style="border-top:1px solid #eee;">
             <td style="padding:10px;">{{ $user->name }}</td>
             <td style="padding:10px;">{{ $user->email }}</td>
+
             <td style="padding:10px;">
-                <form method="POST" action="{{ route('admin.users.updateRole', $user) }}">
-                    @csrf
-                    @method('PATCH')
-                    <select name="role" onchange="this.form.submit()">
-                        <option value="customer" {{ $user->role === 'customer' ? 'selected' : '' }}>customer</option>
-                        <option value="vendor" {{ $user->role === 'vendor' ? 'selected' : '' }}>vendor</option>
-                        <option value="admin" {{ $user->role === 'admin' ? 'selected' : '' }}>admin</option>
-                    </select>
-                </form>
+                @if($user->role === 'admin')
+                    <span style="color:#7655d9; font-weight:bold;">Admin</span>
+                @else
+                    <form method="POST" action="{{ route('admin.users.updateRole', $user) }}">
+                        @csrf
+                        @method('PATCH')
+
+                        <select name="role" onchange="this.form.submit()">
+                            <option value="customer" {{ $user->role === 'customer' ? 'selected' : '' }}>Customer</option>
+                            <option value="vendor" {{ $user->role === 'vendor' ? 'selected' : '' }}>Vendor</option>
+                        </select>
+                    </form>
+                @endif
             </td>
-            <td style="padding:10px;">{{ $user->created_at->format('d M Y') }}</td>
+
             <td style="padding:10px;">
-                <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
-                      onsubmit="return confirm('Delete {{ $user->name }}?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" style="color:red; background:none; border:none; cursor:pointer;">
-                        Delete
-                    </button>
-                </form>
+                {{ $user->created_at->format('d M Y') }}
+            </td>
+
+            <td style="padding:10px;">
+                @if($user->role === 'admin')
+                    <span style="color:#777;">Protected</span>
+                @else
+                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
+                          onsubmit="return confirm('Delete {{ $user->name }}?')">
+                        @csrf
+                        @method('DELETE')
+
+                        <button type="submit" style="color:red; background:none; border:none; cursor:pointer;">
+                            Delete
+                        </button>
+                    </form>
+                @endif
             </td>
         </tr>
     @empty
-        <tr><td colspan="5" style="padding:10px; color:#777;">No users found.</td></tr>
+        <tr>
+            <td colspan="5" style="padding:10px; color:#777;">No users found.</td>
+        </tr>
     @endforelse
 </table>
 

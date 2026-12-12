@@ -52,6 +52,7 @@
         <th style="padding:10px;">Vendor</th>
         <th style="padding:10px;">Service</th>
         <th style="padding:10px;">Rating</th>
+        <th style="padding:10px;">Status</th>
         <th style="padding:10px;">Comment</th>
         <th style="padding:10px;">Date</th>
         <th style="padding:10px;">Actions</th>
@@ -62,6 +63,16 @@
             <td data-label="Vendor" style="padding:10px;">{{ $userNames[$review->vendor_id] ?? '—' }}</td>
             <td data-label="Service" style="padding:10px;">{{ $serviceNames[$review->service_id] ?? '—' }}</td>
             <td data-label="Rating" style="padding:10px;">{{ str_repeat('★', $review->rating) }}</td>
+            <td data-label="Status" style="padding:10px;">
+            <span style="
+             padding:5px 10px;
+             border-radius:5px;
+             background:{{ $review->status == 'pending' ? '#fff3cd' : ($review->status == 'approved' ? '#d4edda' : '#f8d7da') }};
+             color:#333;
+             ">
+             {{ ucfirst($review->status ?? 'Pending') }}
+            </span>
+            </td>
             <td data-label="Comment" style="padding:10px;">{{ $review->comment ?? '—' }}</td>
             <td data-label="Date" style="padding:10px;">{{ $review->created_at->format('d M Y') }}</td>
             <td data-label="Actions" style="padding:10px;">
@@ -76,7 +87,7 @@
             </td>
         </tr>
     @empty
-        <tr><td colspan="7" style="padding:10px; color:#777;">No reviews found.</td></tr>
+        <tr><td colspan="8" style="padding:10px; color:#777;">No reviews found.</td></tr>
     @endforelse
 </table>
 

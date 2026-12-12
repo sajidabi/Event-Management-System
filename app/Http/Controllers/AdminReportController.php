@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Category;
-use App\Models\Review;
+use App\Models\VendorReview;
 use App\Models\User;
 use App\Models\VendorService;
 
@@ -30,8 +30,8 @@ class AdminReportController extends Controller
         $completedBookings = Booking::where('status', 'completed')->count();
         $cancelledBookings = Booking::where('status', 'cancelled')->count();
 
-        $totalReviews = Review::count();
-        $averageRating = Review::avg('rating');
+        $totalReviews = VendorReview::count();
+        $averageRating = VendorReview::avg('rating');
 
         return view('admin.reports.index', compact(
             'totalUsers', 'totalAdmins', 'totalVendors', 'totalCustomers',

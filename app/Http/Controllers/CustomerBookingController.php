@@ -29,8 +29,11 @@ class CustomerBookingController extends Controller
     public function create($service_id)
     {
         $service = VendorService::with('vendor.vendorProfile')
-            ->where('status', 'active')
-            ->findOrFail($service_id);
+    ->where('status', 'active')
+    ->whereHas('vendor', function ($query) {
+        $query->where('status', 'active');
+    })
+    ->findOrFail($service_id);
 
         $packages = VendorPackage::where('service_id', $service->id)
             ->where('vendor_id', $service->vendor_id)
@@ -65,7 +68,10 @@ class CustomerBookingController extends Controller
         ]);
 
         $service = VendorService::where('status', 'active')
-            ->findOrFail($validated['service_id']);
+    ->whereHas('vendor', function ($query) {
+        $query->where('status', 'active');
+    })
+    ->findOrFail($validated['service_id']);
 
         // Check selected package
         if (!empty($validated['package_id'])) {
