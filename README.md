@@ -124,9 +124,9 @@ php artisan key:generate
 
 ### Step 6: Create and Configure Database
 
-Open phpMyAdmin and create a new database named `eventease`.
+Open phpMyAdmin and create an empty database named `school-lms`.
 
-Then update the database settings in the `.env` file:
+Update the database settings in the `.env` file:
 
 ```env
 DB_CONNECTION=mysql
@@ -137,13 +137,19 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-**Note:** Change `DB_PORT` according to your local MySQL or MariaDB configuration. For XAMPP MariaDB running on port 3307, use `DB_PORT=3307`.
+Note: Change the database port according to your local MySQL or MariaDB configuration.
 
-### Step 7: Run Database Migrations
+### Step 7: Import Demo Database
 
-```bash
-php artisan migrate
-```
+The project includes a database backup containing the database structure and demo records.
+
+1. Open phpMyAdmin.
+2. Select the `school-lms` database.
+3. Click the Import tab.
+4. Choose `database/backup/eventease_demo.sql`.
+5. Click Import.
+
+Note: Import the SQL backup into an empty database. Do not run `php artisan migrate` after importing the backup because it already contains the database tables.
 
 ### Step 8: Create Storage Link
 
@@ -161,6 +167,7 @@ npm install
 
 ```bash
 npm run build
+php artisan optimize:clear
 ```
 
 ### Step 11: Start the Application
