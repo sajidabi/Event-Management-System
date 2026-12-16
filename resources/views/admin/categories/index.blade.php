@@ -39,7 +39,7 @@
             <td style="padding:10px;">{{ $category->description ?? '—' }}</td>
             <td style="padding:10px;">{{ $category->created_at->format('d M Y') }}</td>
             <td style="padding:10px;">
-            <a href="{{ route('admin.categories.edit', $category) }}" style="color:#7655d9;">Edit</a>
+            <a href="{{ route('admin.categories.edit', $category) }}" style="color:#7655d9; text-decoration: none;">Edit</a>
             <form method="POST" action="{{ route('admin.categories.destroy', $category) }}"
                 onsubmit="return confirm('Delete {{ $category->name }}?')"
                 style="display:inline;">

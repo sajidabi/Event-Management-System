@@ -1,11 +1,13 @@
 <?php
 
+
 namespace App\Http\Controllers;
 
 use App\Models\Review;
 use App\Models\User;
 use App\Models\VendorService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class AdminReviewController extends Controller
 {
@@ -22,6 +24,19 @@ class AdminReviewController extends Controller
         $serviceNames = VendorService::pluck('service_name', 'id');
 
         return view('admin.reviews.index', compact('reviews', 'userNames', 'serviceNames'));
+    }
+
+    public function updateStatus(Request $request, Review $review)
+    {
+        $request->validate([
+            'status' => ['required', Rule::in(['pending', 'approved', 'rejected'])],
+        ]);
+
+        $review->update([
+            'status' => $request->status,
+        ]);
+
+        return back()->with('success', 'Review status updated successfully.');
     }
 
     public function destroy(Review $review)

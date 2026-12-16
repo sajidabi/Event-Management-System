@@ -1,7 +1,7 @@
 <?php
 
-namespace App\Http\Controllers;
 
+namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,15 +25,39 @@ class CustomerBookingController extends Controller
         return view('customer.bookings.index', compact('bookings'));
     }
 
+    // Cancel customer booking
+    public function cancel($id)
+    {
+        // Find only the logged-in customer's booking
+        $booking = Booking::where('customer_id', Auth::id())
+            ->findOrFail($id);
+
+        // Only Pending and Accepted bookings can be cancelled
+        if (!in_array($booking->status, ['pending', 'accepted'])) {
+            return redirect()
+                ->route('customer.bookings.index')
+                ->with('error', 'Only pending or accepted bookings can be cancelled.');
+        }
+
+        // Update booking status
+        $booking->update([
+            'status' => 'cancelled'
+        ]);
+
+        return redirect()
+            ->route('customer.bookings.index')
+            ->with('success', 'Booking cancelled successfully!');
+    }
+
     // Show booking form
     public function create($service_id)
     {
         $service = VendorService::with('vendor.vendorProfile')
-    ->where('status', 'active')
-    ->whereHas('vendor', function ($query) {
-        $query->where('status', 'active');
-    })
-    ->findOrFail($service_id);
+            ->where('status', 'active')
+            ->whereHas('vendor', function ($query) {
+                $query->where('status', 'active');
+            })
+            ->findOrFail($service_id);
 
         $packages = VendorPackage::where('service_id', $service->id)
             ->where('vendor_id', $service->vendor_id)
@@ -68,10 +92,10 @@ class CustomerBookingController extends Controller
         ]);
 
         $service = VendorService::where('status', 'active')
-    ->whereHas('vendor', function ($query) {
-        $query->where('status', 'active');
-    })
-    ->findOrFail($validated['service_id']);
+            ->whereHas('vendor', function ($query) {
+                $query->where('status', 'active');
+            })
+            ->findOrFail($validated['service_id']);
 
         // Check selected package
         if (!empty($validated['package_id'])) {

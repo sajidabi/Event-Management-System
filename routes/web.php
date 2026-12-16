@@ -24,11 +24,26 @@ use App\Http\Controllers\CustomerBookingController;
 use App\Http\Controllers\CustomerReviewController;
 use App\Http\Controllers\CustomerProfileController;
 
+use App\Models\VendorService;
 
-// Homepage
+
+
+
 Route::get('/', function () {
-    return view('welcome');
-});
+
+    $services = VendorService::with('vendor')
+        ->where('status', 'active')
+        ->whereHas('vendor', function ($query) {
+            $query->where('status', 'active');
+        })
+        ->latest()
+        ->take(6)
+        ->get();
+
+    return view('welcome', compact('services'));
+
+})->name('home');
+
 
 // Role-based dashboard redirect
 Route::get('/dashboard', function () {
@@ -62,6 +77,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
     Route::delete('/bookings/{booking}', [AdminBookingController::class, 'destroy'])->name('bookings.destroy');
     Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+    Route::patch('/reviews/{review}/status', [AdminReviewController::class, 'updateStatus'])->name('reviews.updateStatus');
 Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
 Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
 });
@@ -271,6 +287,9 @@ Route::post('/bookings', [CustomerBookingController::class, 'store'])
     ->name('bookings.store');
     Route::get('/my-bookings', [CustomerBookingController::class, 'index'])
     ->name('bookings.index');
+    // Customer Cancel Booking
+Route::patch('/bookings/{id}/cancel', [CustomerBookingController::class, 'cancel'])
+    ->name('bookings.cancel');
     // Customer Reviews
 Route::get('/reviews', [CustomerReviewController::class, 'index'])
     ->name('reviews.index');

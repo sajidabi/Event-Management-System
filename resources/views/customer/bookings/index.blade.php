@@ -132,6 +132,21 @@
         overflow-wrap: anywhere;
     }
 
+    .cancel-booking-btn {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 9px 17px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .cancel-booking-btn:hover {
+        background: #bb2d3b;
+    }
+
     .empty-bookings {
         background: white;
         padding: 55px 20px;
@@ -175,7 +190,6 @@
             font-size: 23px;
         }
     }
-    
 </style>
 
 <div class="my-bookings-page">
@@ -191,6 +205,12 @@
         </div>
     @endif
 
+    @if(session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
+    @endif
+
     @if($bookings->count() > 0)
 
         @foreach($bookings as $booking)
@@ -198,20 +218,37 @@
             <div class="booking-card">
 
                 <div class="booking-card-header">
+
                     <h5>{{ $booking->event_name }}</h5>
 
                     <span class="booking-status status-{{ $booking->status }}">
                         {{ $booking->status }}
                     </span>
+
                     @if($booking->status == 'completed')
-    <a href="{{ route('customer.reviews.create', $booking->id) }}"
-       class="btn btn-primary"
-       style="background:#7655d9; color:white; padding:10px 18px;
-              border-radius:7px; text-decoration:none; display:inline-block;
-              margin-top:12px;">
-        Write Review
-    </a>
-@endif
+                        <a href="{{ route('customer.reviews.create', $booking->id) }}"
+                           class="btn btn-primary"
+                           style="background:#7655d9; color:white; padding:10px 18px;
+                                  border-radius:7px; text-decoration:none; display:inline-block;
+                                  margin-top:12px;">
+                            Write Review
+                        </a>
+                    @endif
+
+                    @if(in_array($booking->status, ['pending', 'accepted']))
+                        <form action="{{ route('customer.bookings.cancel', $booking->id) }}"
+                              method="POST"
+                              onsubmit="return confirm('Are you sure you want to cancel this booking?');"
+                              style="margin:0;">
+                            @csrf
+                            @method('PATCH')
+
+                            <button type="submit" class="cancel-booking-btn">
+                                Cancel Booking
+                            </button>
+                        </form>
+                    @endif
+
                 </div>
 
                 <div class="booking-card-body">
